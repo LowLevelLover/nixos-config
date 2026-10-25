@@ -22,6 +22,7 @@ in
       inputs.hyprland.nixosModules.default
       ./noctalia.nix # desktop shell: bar, notifications, launcher, lock, idle, polkit
       ./greeter.nix # greetd + Noctalia Greeter login screen
+      ./mpv.nix # video player (VA-API on the iGPU)
     ];
 
   boot = {
