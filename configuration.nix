@@ -23,6 +23,8 @@ in
       ./noctalia.nix # desktop shell: bar, notifications, launcher, lock, idle, polkit
       ./greeter.nix # greetd + Noctalia Greeter login screen
       ./mpv.nix # video player (VA-API on the iGPU)
+      ./igpu-apps.nix # GTK4 apps kept off the dGPU (pavucontrol, satty)
+      ./audio-switch.nix # new USB/Bluetooth audio device becomes the output; unplug falls back to the previous one
     ];
 
   boot = {
@@ -339,7 +341,6 @@ in
     libsForQt5.qtstyleplugin-kvantum #kvantum
     nwg-look
     nvtopPackages.full	 
-    pavucontrol
     playerctl
     kdePackages.qt6ct
     kdePackages.qtstyleplugin-kvantum #kvantum
@@ -350,7 +351,6 @@ in
     xarchiver
     yt-dlp
     hyprcursor
-    satty
     gh
 
     bluez
@@ -391,6 +391,7 @@ in
     # system/FHS envs (e.g. Orca) provide, so pin it to the stable build.
     (claude-code.override { alsa-lib = pkgs-stable.alsa-lib; })
     codex
+    t3code
     super-productivity
     telegram-desktop
     v2rayn
