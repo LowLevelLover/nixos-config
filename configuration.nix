@@ -289,6 +289,7 @@ in
     nixd
     slack
     thunderbird
+    libreoffice
 
     # VPN
     sing-box
@@ -391,7 +392,7 @@ in
     # system/FHS envs (e.g. Orca) provide, so pin it to the stable build.
     (claude-code.override { alsa-lib = pkgs-stable.alsa-lib; })
     codex
-    t3code
+    antigravity-cli
     super-productivity
     telegram-desktop
     v2rayn
@@ -428,6 +429,13 @@ in
 	  ];
 
     virt-manager.enable = true;
+
+    # Opens TCP+UDP 53317 so Android devices can discover and send to this PC.
+    localsend = {
+      enable = true;
+      package = pkgs-stable.localsend;
+      openFirewall = true;
+    };
 
     dconf.enable = true;
     seahorse.enable = true;
