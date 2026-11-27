@@ -383,16 +383,15 @@ in
   ] ++ (with pkgs-unstable; [
     code-cursor
     cursor-cli
-    zellij
     jujutsu
     zed-editor
-    github-copilot-cli
     # Why: the claude wrapper exports LD_LIBRARY_PATH=<alsa-lib>, which every
     # child process inherits. Unstable's alsa-lib needs a newer glibc than the
     # system/FHS envs (e.g. Orca) provide, so pin it to the stable build.
     (claude-code.override { alsa-lib = pkgs-stable.alsa-lib; })
     codex
     antigravity-cli
+    antigravity-ide
     super-productivity
     telegram-desktop
     v2rayn
