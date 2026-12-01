@@ -390,7 +390,6 @@ in
     # system/FHS envs (e.g. Orca) provide, so pin it to the stable build.
     (claude-code.override { alsa-lib = pkgs-stable.alsa-lib; })
     codex
-    antigravity-cli
     antigravity-ide
     super-productivity
     telegram-desktop

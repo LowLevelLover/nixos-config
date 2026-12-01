@@ -92,6 +92,7 @@
             environment.systemPackages = with pkgs; [
               (callPackage ./pkgs/codegraph.nix {})
               (callPackage ./pkgs/orca.nix {})
+              (callPackage ./pkgs/antigravity-cli.nix {})
             ];
           }
         ];
