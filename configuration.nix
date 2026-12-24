@@ -194,7 +194,7 @@ in
   fonts.packages = with pkgs-stable; [
     nerd-fonts.fira-code
     ibm-plex
-    vazir-fonts # Vazirmatn v33.003
+    vazirmatn
     lalezar-fonts # Lalezar (لاله‌زار)
     (stdenvNoCC.mkDerivation {
       pname = "dastkhat-fonts";
@@ -312,7 +312,7 @@ in
     legcord
     typst
     pandoc
-    texlive.combined.scheme-full
+    texliveFull
     boring
     inetutils
     nil
@@ -346,11 +346,10 @@ in
     gst_all_1.gst-plugins-ugly
     gst_all_1.gst-libav
 
-    gst_all_1.gst-vaapi
     fdk_aac
 
     # JetBrains
-    jetbrains.idea
+    intellij-idea
 
     # Kotlin / JVM (Java 25 LTS for Spring Boot 4 + Kotlin 2)
     openjdk25
@@ -367,7 +366,6 @@ in
     loupe
     gnome-system-monitor
     grim
-    gtk-engine-murrine #for gtk themes
     imagemagick 
     inxi
     jq
@@ -617,16 +615,6 @@ in
     })
   '';
 
-  security.wrappers.newuidmap = {
-    source = "${pkgs-stable.shadow}/bin/newuidmap";
-    setuid = true;
-  };
-
-  security.wrappers.newgidmap = {
-    source = "${pkgs-stable.shadow}/bin/newgidmap";
-    setuid = true;
-  };
-
   services = {
     timesyncd.enable = false;
 
@@ -671,7 +659,6 @@ in
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
       wireplumber.enable = true;
 
       extraConfig.pipewire."99-audio" = {
@@ -754,13 +741,17 @@ in
     virtualbox.host.enable = true;
 
     containers.enable = true;
-    containers.storage.settings = {
-      storage = {
+    containers.storage = {
+      settings.storage = {
         driver = "overlay";
-        runroot = "/run/containers/storage";
-        graphroot = "/var/lib/containers/storage";
         rootless_storage_path = "/tmp/containers-$USER";
         options.overlay.mountopt = "nodev,metacopy=on";
+      };
+      # Rootless containers read the shared settings above too, so the
+      # root-owned paths have to stay out of them.
+      rootful.settings.storage = {
+        runroot = "/run/containers/storage";
+        graphroot = "/var/lib/containers/storage";
       };
     };
 
