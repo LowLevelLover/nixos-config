@@ -93,6 +93,7 @@
               (callPackage ./pkgs/codegraph.nix {})
               (callPackage ./pkgs/orca.nix {})
               (callPackage ./pkgs/antigravity-cli.nix {})
+              (callPackage ./pkgs/remotion {})
             ];
           }
         ];

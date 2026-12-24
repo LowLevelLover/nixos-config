@@ -2,12 +2,12 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "antigravity-cli";
-  version = "1.5.19";
+  version = "1.6.3";
 
   # Release tags have no "v" prefix.
   src = fetchurl {
     url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}/agy_cli_linux_x64.tar.gz";
-    hash = "sha256-lxpKpwf7CIbU4d9fH1C617AapJLQsfE99Op0AultrpA=";
+    hash = "sha256-GJbeahQw0dPSRB2sunZ1D6HFJRhqy3vbpP0aF9cnQX0=";
   };
 
   # The archive is a single Go ELF (`antigravity`) that only links glibc;

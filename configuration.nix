@@ -194,6 +194,36 @@ in
   fonts.packages = with pkgs-stable; [
     nerd-fonts.fira-code
     ibm-plex
+    vazir-fonts # Vazirmatn v33.003
+    lalezar-fonts # Lalezar (لاله‌زار)
+    (stdenvNoCC.mkDerivation {
+      pname = "dastkhat-fonts";
+      version = "1.220";
+      src = fetchzip {
+        url = "https://github.com/dastyar-io/dastkhat-font/releases/download/v1.220/Dastkhat-v1.220.zip";
+        stripRoot = false;
+        hash = "sha256-R/7uFO94M+Mosf+M1SFUaozANl+ALWw8iz3B1ZlEweo=";
+      };
+      installPhase = ''
+        runHook preInstall
+        find . \( -path '*/Desktop/Static/Main/*.ttf' -o -path '*/Desktop/Static/FaNum/*.ttf' \) -exec install -m444 -Dt $out/share/fonts/truetype/dastkhat {} +
+        runHook postInstall
+      '';
+    })
+    (stdenvNoCC.mkDerivation {
+      pname = "estedad-fonts";
+      version = "8.5";
+      src = fetchzip {
+        url = "https://github.com/aminabedi68/Estedad/releases/download/8.5/Estedad-v8.5.zip";
+        stripRoot = false;
+        hash = "sha256-759YFmKMe6Oj4p0WYNomFJ6QjKmuTX02ARI1fRMPDME=";
+      };
+      installPhase = ''
+        runHook preInstall
+        find . -path '*/Statics/ttf/*.ttf' -exec install -m444 -Dt $out/share/fonts/truetype/estedad {} +
+        runHook postInstall
+      '';
+    })
   ];
 
   users.extraGroups.vboxusers.members = [ "farzin" ];
@@ -290,6 +320,10 @@ in
     slack
     thunderbird
     libreoffice
+    glabels-qt
+    kdePackages.kdenlive
+    gimp
+    inkscape
 
     # VPN
     sing-box
@@ -404,6 +438,12 @@ in
     };
 
     nix-ld.enable = true;
+    # Needed by the headless Chrome that Remotion downloads into each project.
+    nix-ld.libraries = with pkgs-stable; [
+      nss
+      nspr
+      expat
+    ];
 
     hyprland = {
       enable = true;
@@ -498,8 +538,49 @@ in
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Enable CUPS to print documents.
-  # services.printing.enable = true;
+  # Enable CUPS to print documents (with TSPL2 drivers for 4BARCODE 4B-3044TH).
+  services.printing = {
+    enable = true;
+    drivers = with pkgs-stable; [
+      cups-idprt-tspl
+      rollo-printer
+      (runCommand "4b-3044th-ppd" { nativeBuildInputs = [ python3 ]; } ''
+        mkdir -p "$out/share/cups/model"
+        python3 - "${cups-idprt-tspl}/share/cups/model/sp410.tspl.ppd" "$out/share/cups/model/4b-3044th-300dpi.ppd" <<'EOF'
+        import sys
+        src, dst = sys.argv[1], sys.argv[2]
+        with open(src, "r", encoding="latin1") as f:
+            text = f.read()
+        # Keep *ShortNickName: "SL42" unchanged; raster-tspl rejects unknown short nicknames.
+        repls = [
+            ('*NickName: "iDPRT SP410, 1.4.7"', '*NickName: "4BARCODE 4B-3044TH (300 DPI TSPL)"'),
+            ('*DefaultPageSize: w100h150', '*DefaultPageSize: w100h60\n*PageSize w100h60/100mm x 60mm: "<</PageSize[283 170]/ImagingBBox null>>setpagedevice"'),
+            ('*DefaultPageRegion: w100h150', '*DefaultPageRegion: w100h60\n*PageRegion w100h60/100mm x 60mm: "<</PageSize[283 170]/ImagingBBox null>>setpagedevice"'),
+            ('*DefaultImageableArea: w100h150', '*DefaultImageableArea: w100h60\n*ImageableArea w100h60/100mm x 60mm: "0 0 283 170"'),
+            ('*DefaultPaperDimension: w100h150', '*DefaultPaperDimension: w100h60\n*PaperDimension w100h60/100mm x 60mm: "283 170"'),
+            (
+                '*DefaultResolution: 203dpi\n*Resolution 203dpi/203 DPI: "<</HWResolution[203 203]/cupsBitsPerColor 1/cupsRowCount 0/cupsRowFeed 0/cupsRowStep 0/cupsColorSpace 3>>setpagedevice"',
+                '*DefaultResolution: 300dpi\n*Resolution 300dpi/300 DPI: "<</HWResolution[300 300]/cupsBitsPerColor 1/cupsRowCount 0/cupsRowFeed 0/cupsRowStep 0/cupsColorSpace 3>>setpagedevice"\n*Resolution 203dpi/203 DPI: "<</HWResolution[203 203]/cupsBitsPerColor 1/cupsRowCount 0/cupsRowFeed 0/cupsRowStep 0/cupsColorSpace 3>>setpagedevice"',
+            ),
+            (
+                '*ColorOption None/None:\t\t\t"<</HWResolution[203 203]/cupsBitsPerColor 8/cupsColorSpace 3>>setpagedevice"',
+                '*ColorOption None/None:\t\t\t"<</cupsBitsPerColor 8/cupsColorSpace 3>>setpagedevice"',
+            ),
+            (
+                '*ColorOption GrayScale/GrayScale:\t"<</HWResolution[203 203]/cupsBitsPerColor 1/cupsRowCount 8/cupsRowFeed 0/cupsRowStep 0/cupsColorSpace 3>>setpagedevice"',
+                '*ColorOption GrayScale/GrayScale:\t"<</cupsBitsPerColor 1/cupsRowCount 8/cupsRowFeed 0/cupsRowStep 0/cupsColorSpace 3>>setpagedevice"',
+            ),
+            ('*DefaultPaperType: None', '*DefaultPaperType: 1'),
+        ]
+        for old, new in repls:
+            assert old in text, f"Missing PPD snippet: {old!r}"
+            text = text.replace(old, new, 1)
+        with open(dst, "w", encoding="latin1") as f:
+            f.write(text)
+        EOF
+      '')
+    ];
+  };
 
   # Enable sound.
   # hardware.pulseaudio.enable = true;
@@ -706,7 +787,7 @@ in
     subGidRanges = [
       { startGid = 100000; count = 65536; }
     ];
-    extraGroups = [ "wheel" "docker" "libvirt" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [ "wheel" "docker" "libvirt" "lp" ]; # Enable ‘sudo’ for the user.
     initialPassword = "password"; # Change Later
     packages = with pkgs-stable; [
       tree

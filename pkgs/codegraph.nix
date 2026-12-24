@@ -2,11 +2,11 @@
 
 stdenv.mkDerivation rec {
   pname = "codegraph";
-  version = "1.6.4";
+  version = "1.6.7";
 
   src = fetchurl {
     url = "https://github.com/colbymchenry/codegraph/releases/download/v${version}/codegraph-linux-x64.tar.gz";
-    sha256 = "sha256-hHfzhBy6asjEWEfULrUlTx8tf7wwRbrzM+HL6SJnAi0=";
+    sha256 = "sha256-VZEL74BTmXxf/QIk6H1lQ6SY8K16wyBFj7M99mIhehY=";
   };
 
   # The archive bundles its own Node 24 runtime (a single ELF `node` binary,
